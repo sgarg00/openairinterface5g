@@ -140,3 +140,5 @@ Unlike `serve`, which only prints warnings and keeps serving the site,
   `doc/TESTBenches.md`) then use the last colors cached in
   `build/website-cache/`, or a default color. To raise the rate limit, run with
   a token: `GITHUB_TOKEN=<token> python3 doc/website/run.py serve`.
+
+Test of the approval gate.
