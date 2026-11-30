@@ -24,6 +24,10 @@ A preview is removed when its pull request is closed or merged.
 `docs-website` runs after `detect-changes`, so it is started by the same events
 as the Jenkins trigger: adding any other label does not start a build.
 
+If the change touches `doc/website/` or `zensical.toml`, which run code during
+the build, `docs-website` also waits for `require-maintainer-approval`
+(environment `ci-approval`), like `trigger-jenkins`.
+
 ## Jobs
 
 1. **`build-site`** (skipped when a pull request is closed)
@@ -75,13 +79,13 @@ in the checks of the pushed commit and in the Actions tab, without
 
 ## Security
 
-Builds run without approval. Building a pull request runs its code
-(`doc/website/run.py`, the packages of `doc/website/requirements.txt`, and any
-HTML in its Markdown pages), and its preview is published under the same
-address as the official documentation. Once a pull request has a CI label,
-every push to it is built and published without review. Before adding a CI
-label, check the diff, in particular changes to `doc/website/` and raw HTML or
-`<script>` in Markdown.
+Building a pull request runs its code (`doc/website/run.py`, the packages of
+`doc/website/requirements.txt`, the extensions of `zensical.toml`, and any HTML
+in its Markdown pages), and its preview is published under the same address as
+the official documentation. Changes to `doc/website/` or `zensical.toml` are
+only built after a maintainer approves `ci-approval`, on every push. Markdown
+pages are built without approval: before adding a CI label, check the diff for
+raw HTML or `<script>`.
 
 The checkout of pull request code from `pull_request_target` needs
 `allow-unsafe-pr-checkout: true`. The risk is limited because:
@@ -131,19 +135,22 @@ In the GitHub web interface of `sgarg00/openairinterface5g`:
    `RETRIGGER_CI_LABEL`, e.g. `DOC_LABEL` = `documentation`. Give each one a
    value: with an empty variable, `check-labels` also passes for pull requests
    without any label.
-4. **Issues > Labels**: create the label used for the test, e.g. `documentation`.
-5. [One-time setup](#one-time-setup): `gh-pages` and Pages.
+4. **Settings > Environments**: create `ci-approval` with yourself as
+   **Required reviewer**, otherwise the approval passes at once.
+5. **Issues > Labels**: create the label used for the test, e.g. `documentation`.
+6. [One-time setup](#one-time-setup): `gh-pages` and Pages.
 
 `trigger-jenkins` fails on this repository, which has no Jenkins secrets. This
 is expected and does not affect `docs-website`.
 
 ### 2. Run the workflow on mkdocs-docs-zensical
 
-`jenkins-dispatch.yml` only runs for pushes to `develop` and pull requests to
-`develop`. Add a test-only commit that replaces `develop` by
-`mkdocs-docs-zensical` in its triggers, and push it:
+The workflows only run for pushes to `develop` and pull requests to `develop`.
+Add a test-only commit that replaces `develop` by `mkdocs-docs-zensical` in
+their triggers, and push it:
 
 ```yaml
+# .github/workflows/jenkins-dispatch.yml
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, labeled]
@@ -151,11 +158,16 @@ on:
   push:
     branches:
       - mkdocs-docs-zensical
+
+# .github/workflows/docs-website.yml
+  pull_request_target:
+    types: [closed]
+    branches: [mkdocs-docs-zensical]
 ```
 
 ```bash
 git switch mkdocs-docs-zensical
-# edit .github/workflows/jenkins-dispatch.yml as above
+# edit both files as above
 git commit -s -S -am "TEST ONLY: run the workflows on mkdocs-docs-zensical"
 git push origin mkdocs-docs-zensical
 ```

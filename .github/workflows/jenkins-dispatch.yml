@@ -150,20 +150,6 @@ jobs:
               - 'doc/website/**'
               - 'zensical.toml'
 
-  docs-website:
-    needs: [detect-changes, require-maintainer-approval]
-    if: |
-      always() && needs.detect-changes.result == 'success' && (
-        needs.detect-changes.outputs.protected_files_changed == 'false' ||
-        needs.require-maintainer-approval.result == 'success'
-      )
-
-    permissions:
-      contents: write
-      statuses: write
-
-    uses: ./.github/workflows/docs-website.yml
-
   require-maintainer-approval:
     needs: detect-changes
 
@@ -177,6 +163,20 @@ jobs:
 
     steps:
       - run: echo "Maintainer has approved the changes"
+
+  docs-website:
+    needs: [detect-changes, require-maintainer-approval]
+    if: |
+      always() && needs.detect-changes.result == 'success' && (
+        needs.detect-changes.outputs.protected_files_changed == 'false' ||
+        needs.require-maintainer-approval.result == 'success'
+      )
+
+    permissions:
+      contents: write
+      statuses: write
+
+    uses: ./.github/workflows/docs-website.yml
 
   trigger-jenkins:
     needs:
