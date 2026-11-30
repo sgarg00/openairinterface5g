@@ -7,7 +7,7 @@ on:
   workflow_call:
   pull_request_target:
     types: [closed]
-    branches: [develop]
+    branches: [mkdocs-docs-zensical]
 
 jobs:
   build-site:
