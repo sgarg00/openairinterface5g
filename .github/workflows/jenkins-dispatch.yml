@@ -147,10 +147,16 @@ jobs:
               - 'openshift/**'
               - 'cmake_targets/build_oai'
               - 'cmake_targets/tools/build_helper'
+              - 'doc/website/**'
+              - 'zensical.toml'
 
   docs-website:
-    needs: detect-changes
-    if: always() && needs.detect-changes.result == 'success'
+    needs: [detect-changes, require-maintainer-approval]
+    if: |
+      always() && needs.detect-changes.result == 'success' && (
+        needs.detect-changes.outputs.protected_files_changed == 'false' ||
+        needs.require-maintainer-approval.result == 'success'
+      )
 
     permissions:
       contents: write
