@@ -37,14 +37,14 @@ the build, `docs-website` also waits for `require-maintainer-approval`
      warning (broken link or anchor) fails the job, and nothing is published.
    - Uploads `build/website/` as the artifact `docs-site`, kept for seven days
      (download it from the workflow run).
-2. **`publish-site`** (after a successful build, or directly when a pull request is closed)
+2. **`publish-site`** (after a successful build, or directly when a pull request is closed or its build fails)
    - Downloads the artifact, clones `gh-pages` and updates it:
 
      | Event | Change on `gh-pages` | Commit and push |
      |---|---|---|
      | Push to `develop` | Everything except `pr-*/` and `.nojekyll` is replaced | New commit, normal push |
      | Pull request pushed | `pr-<N>/` is replaced | Amends the top commit if it is a preview commit (`--force-with-lease`), otherwise a new commit |
-     | Pull request closed | `pr-<N>/` is deleted | Same as above |
+     | Pull request closed, or its build failed | `pr-<N>/` is deleted | Same as above |
 
      `develop` commits are never amended or force-pushed. Previews only amend
      the preview commit above the latest `develop` commit, so they do not grow
@@ -190,7 +190,7 @@ fail and nothing is built.
 | 3 | Label only | `gh pr edit <N> -R sgarg00/openairinterface5g --add-label documentation` | `check-labels` green, `docs-website` skipped: adding a label does not start a build, as for Jenkins |
 | 3b | Preview | `gh pr edit <N> -R sgarg00/openairinterface5g --add-label retrigger-ci` (or push to the pull request) | One build; three checks; `docs-website / preview-site` **> Details** opens `https://sgarg00.github.io/openairinterface5g/pr-<N>/`; `retrigger-ci` removed by the `cleanup` job |
 | 4 | Update | Commit and push again to `test-pr` | Preview updated; `git fetch origin gh-pages && git log --oneline origin/gh-pages` shows one `Docs previews` commit on top |
-| 5 | Strict build | Add a broken link, e.g. `[x](missing.md)`, and push | `build-site` red with the warning in its log; `publish-site` skipped; previous preview unchanged |
+| 5 | Strict build | Add a broken link, e.g. `[x](missing.md)`, and push | `build-site` red with the warning in its log; `publish-site` removes `pr-<N>/`; no `preview-site` status |
 | 6 | Official site and preview | Push a change to `mkdocs-docs-zensical` while the preview exists | Site updated, `pr-<N>/` kept, a new `Docs: develop` commit in `gh-pages` |
 | 7 | Close | Close the pull request | `pr-<N>/` removed |
 
@@ -210,6 +210,7 @@ fail and nothing is built.
 
 ## Known behaviour
 
-- A pull request that fails the strict build keeps its previous preview until
-  a build succeeds.
+- A pull request that fails the strict build has no preview until a build
+  succeeds; the last good build stays downloadable as the `docs-site` artifact
+  of its run for seven days.
 - The `docs-website / preview-site` check stays on old commits after the preview is removed.
