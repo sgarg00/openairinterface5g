@@ -67,6 +67,7 @@ jobs:
             git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet "$@"
           }
+          [ -d site ] || echo "::notice title=Preview removed::${{ github.event.action == 'closed' && 'Pull request closed' || 'Build failed' }}"
           for _ in 1 2 3; do
             rm -rf gh-pages
             git clone --quiet --depth 1 --branch gh-pages "https://github.com/${{ github.repository }}.git" gh-pages
