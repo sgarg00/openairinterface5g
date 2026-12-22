@@ -119,11 +119,9 @@ jobs:
           if [ -n "$ASSETS" ]; then
             echo -e "Assets found in PR:\n$ASSETS"
             gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "$(cat <<EOF
-          :warning: **Warning:**
-
-          The following assets were found:
-
-          $ASSETS
+          > [!WARNING]
+          > The following assets were found:
+          $(sed 's/^/> /' <<<"$ASSETS")
 
           Consider moving them out of this repository:
 
