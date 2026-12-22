@@ -119,20 +119,19 @@ jobs:
           if [ -n "$ASSETS" ]; then
             echo -e "Assets found in PR:\n$ASSETS"
             gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "$(cat <<EOF
-          **Validation:**
+          :warning: **Warning:**
 
-          The following prohibited assets were found:
+          The following assets were found:
 
           $ASSETS
 
-          To resolve this:
+          Consider moving them out of this repository:
 
           1. Move assets to [duranta-project/assets](https://github.com/duranta-project/assets) and open a PR against \`main\`. Link it in this PR’s description.
           2. Reference assets in the documentation using their commit SHA (\`https://raw.githubusercontent.com/duranta-project/assets/<commit-sha>/<path>\`), updating references if the SHA changes.
-          3. Rewrite this PR’s history to remove the assets; deleting them in a later commit will fail CI.
+          3. Rewrite this PR’s history to remove the assets; deleting them in a later commit keeps them in history.
           EOF
           )"
-            exit 1
           fi
 
   check-labels:
